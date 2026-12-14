@@ -1,0 +1,303 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-paper: #f4f2ec;
+  --color-surface: #fbfaf6;
+  --color-shell: #efede4;
+  --color-ink: #1b1c19;
+  --color-ink-soft: #4b4d46;
+  --color-muted: #70726a;
+  --color-faint: #9c9d92;
+  --color-line: #e1ddd1;
+  --color-line-strong: #c9c4b5;
+  --color-accent: #566b4d;
+  --color-accent-soft: #e9eee3;
+  --color-danger: #8a3b32;
+
+  --shadow-card: 0 1px 1px rgb(27 28 25 / 0.03), 0 10px 24px -20px rgb(27 28 25 / 0.4);
+  --shadow-panel: 0 1px 2px rgb(27 28 25 / 0.04), 0 28px 60px -44px rgb(27 28 25 / 0.45);
+  --shadow-lift: 0 2px 4px rgb(27 28 25 / 0.05), 0 30px 60px -28px rgb(27 28 25 / 0.35);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    background-image: radial-gradient(rgb(27 28 25 / 0.055) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  ::selection {
+    background: #dde4d6;
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* ————— Module clusters ————— */
+
+.cluster-map {
+  position: relative;
+  display: grid;
+  grid-template-columns: 172px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 32px;
+  row-gap: 10px;
+}
+
+.cluster-hub {
+  grid-column: 1;
+  align-self: center;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+.cluster-courses {
+  grid-column: 2;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.cluster-edges {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+@media (max-width: 679px) {
+  .cluster-map {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cluster-hub {
+    width: 100%;
+    max-width: 420px;
+    margin-inline: auto;
+    margin-bottom: 12px;
+  }
+
+  .cluster-courses {
+    width: 100%;
+  }
+}
+
+/* ————— Course cards ————— */
+
+.course-card {
+  container-type: inline-size;
+}
+
+@container (min-width: 340px) {
+  .course-body {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 2px;
+  }
+
+  .course-name {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .status-label {
+    margin-top: 0;
+    flex: none;
+  }
+}
+
+/* ————— Pipelines ————— */
+
+.edge-group {
+  transition: opacity 0.25s ease;
+}
+
+.edge-group .edge {
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease;
+}
+
+.edge-group .edge-dot {
+  transition: fill 0.2s ease, opacity 0.2s ease;
+}
+
+.edge-group[data-status='untouched'] .edge {
+  stroke: #c9c4b5;
+  stroke-width: 1.2;
+  stroke-dasharray: 2 4;
+}
+
+.edge-group[data-status='untouched'] .edge-dot {
+  fill: #c9c4b5;
+}
+
+.edge-group[data-status='in-progress'] .edge {
+  stroke: var(--color-accent);
+  stroke-width: 1.6;
+  opacity: 0.7;
+}
+
+.edge-group[data-status='in-progress'] .edge-dot {
+  fill: var(--color-accent);
+  opacity: 0.8;
+}
+
+.edge-group[data-status='done'] .edge {
+  stroke: var(--color-ink);
+  stroke-width: 1.4;
+  opacity: 0.3;
+}
+
+.edge-group[data-status='done'] .edge-dot {
+  fill: var(--color-ink);
+  opacity: 0.35;
+}
+
+.edge-group.is-dim {
+  opacity: 0.05;
+}
+
+.edge-group.is-hot {
+  opacity: 1;
+}
+
+.edge-group.is-hot .edge {
+  stroke-width: 2.2;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+
+.edge-group.is-hot .edge-dot {
+  opacity: 1;
+}
+
+/* ————— Hover actions ————— */
+
+.card-delete {
+  opacity: 0;
+  transition: opacity 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.group:hover .card-delete,
+.group:focus-within .card-delete {
+  opacity: 1;
+}
+
+.hub-actions {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.group:hover .hub-actions,
+.group:focus-within .hub-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .card-delete {
+    opacity: 0.55;
+  }
+
+  .hub-actions {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* ————— Utilities & motion ————— */
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes flash-ring {
+  0% {
+    box-shadow: 0 0 0 2px rgb(86 107 77 / 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 2px rgb(86 107 77 / 0);
+  }
+}
+
+.cluster-new {
+  animation: flash-ring 1.4s ease-out 1;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+}
+
+.animate-rise {
+  animation: rise 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.animate-toast {
+  animation: toast-in 0.24s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+.animate-pop {
+  animation: pop 0.16s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
